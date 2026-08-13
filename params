@@ -1,0 +1,137 @@
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           dictionary;
+    object          params;
+}
+
+Qg_O1           135.705;
+
+Qg_O2           118.884;
+
+Qg_I1           102.539;
+
+Qg_I2           86.6037;
+
+b               0.2;
+
+db_val          0.01;
+
+T0              288.7;
+
+hIn             0.72;
+
+hOut            8.22;
+
+TIn             298.1;
+
+tg              0.004;
+
+ta              0.015;
+
+H               2.8;
+
+W               1;
+
+refPoint        ( 0.023 2.8 0 );
+
+d0              0.0001;
+
+r_val           1.2;
+
+ar_max          100;
+
+nx_gap          32;
+
+nx_glass        5;
+
+nb_cav          17;
+
+nx_cav          132;
+
+ny              280;
+
+l1_val          0.05;
+
+n1_val          0.128788;
+
+r1_val          18.4884;
+
+r2_val          15.407;
+
+pRef            0;
+
+rho0            1.21999;
+
+Prt             0.85;
+
+kappa_glass     1;
+
+Cp0_glass       840;
+
+rho0_glass      2500;
+
+eps_normal_glass 0.84;
+
+eps_low_e_glass 0.05;
+
+e_11            0.84;
+
+e_12            0.84;
+
+e_21            0.05;
+
+e_22            0.84;
+
+e_31            0.84;
+
+e_32            0.84;
+
+e_41            0.05;
+
+e_42            0.84;
+
+qg_O1           4327.33;
+
+qg_O2           3790.94;
+
+qg_I1           3269.74;
+
+qg_I2           2761.6;
+
+gVal            -9.81;
+
+mDot_tol        0.0001;
+
+T_tol           0.001;
+
+q_tol           0.001;
+
+I               0.05;
+
+lInt            0.028;
+
+nur             10;
+
+k0              1e-06;
+
+k0_Gap          1e-06;
+
+turbulenceTypeCavity RAS;
+
+turbulenceTypeGap RAS;
+
+turbulenceModelCavity kOmegaSST;
+
+turbulenceModelGap kOmegaSST;
+
+kWallBC         kLowReWallFunction;
+
+omegaWallBC     omegaWallFunction;
+
+epsilonWallBC   epsilonWallFunction;
+
+nutWallBC       nutLowReWallFunction;
+
+alphatWallBC    compressible::alphatWallFunction;

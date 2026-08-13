@@ -1,0 +1,118 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           dictionary;
+    object          params;
+}
+
+#include "temp"
+
+// --- Dimensions ---
+tg          0.004;   // Glass thickness
+ta          0.015;   // IGU Gap thickness
+// b           0.200;   // DSF Cavity spacing
+H           2.8;     // Facade height
+W           1;     // Depth (arbitrary for 2D, but must be > 0)
+refPoint    (#eval "$tg + $ta + $tg" $H 0);
+
+// --- Mesh Counts ---
+d0      1e-4;  // Target first cell
+// db_val  0.02;    // Boundary region thickness (used only in dsf_cavity)
+r_val   1.2;     // Expansion ratio
+ar_max  100;     // Max Aspect Ratio
+
+nx_gap  #eval "2 * ceil(log( ($ta/2)*($r_val-1)/$d0 + 1 ) / log($r_val))";
+nx_glass 5;
+
+// Cavity logic
+nb_cav  #eval "ceil(log( $db_val*($r_val-1)/$d0 + 1 ) / log($r_val))";
+nx_cav  #eval "2 * $nb_cav + ceil(($b - 2*$db_val)/($d0 * pow($r_val, $nb_cav-1)))";
+
+// Y-axis cells
+ny      #eval "ceil($H / ($ar_max * $d0))";
+
+// Grading ratios
+l1_val  #eval "$db_val / $b";
+n1_val  #eval "$nb_cav / $nx_cav";
+r1_val  #eval "pow($r_val, $nb_cav-1)";
+r2_val  #eval "pow($r_val, $nx_gap/2-1)";
+
+// --- Physical properties ---
+
+// air
+// T0      #eval{288.7};
+pRef    0;
+rho0    #eval{101325/((8314/28.9)*$T0)};
+// Cp0     1006.43;
+// mu0     #eval{1.716e-5*pow($T0/273.15,1.5)*(273.15+110.4)/($T0+110.4)};// nu0     #eval{$mu0/$rho0};
+// kappa   #eval{$rho0*$Cp0*$nu0/0.71};
+// Pr      0.71;
+Prt     0.85;
+
+// air-Argon mixture 
+// rhoMix 1.5408;
+// CpMix  568.79;
+// muMix  0.0000223;
+// PrMix  0.67;
+
+//glass 
+kappa_glass 1;
+Cp0_glass   840;
+rho0_glass  2500;
+
+// emissivity values
+eps_normal_glass 0.84;
+eps_low_e_glass 0.05;
+e_11 $eps_normal_glass;
+e_12 $eps_normal_glass;
+e_21 $eps_low_e_glass;
+e_22 $eps_normal_glass;
+e_31 $eps_normal_glass;
+e_32 $eps_normal_glass;
+e_41 $eps_low_e_glass;
+e_42 $eps_normal_glass;
+
+// heat source (W / m^3)
+qg_O1 #eval "$Qg_O1/($H*$H*$tg)";
+qg_O2 #eval "$Qg_O2/($H*$H*$tg)";
+qg_I1 #eval "$Qg_I1/($H*$H*$tg)";
+qg_I2 #eval "$Qg_I2/($H*$H*$tg)";
+
+
+// boundary conditions
+// hIn 5.79;
+// hOut 12.88;
+gVal -9.81;
+// TIn   #eval "24.95+273.15";
+
+// convergence conditions
+mDot_tol 1e-04;
+T_tol 1e-03;
+q_tol 1e-03;
+
+// turbulence parameters
+I 0.05;    // Turbulence intensity at inlets
+lInt #eval "0.07*2*$b"; // Turbulent mixing length at inlets (0.07 x hydralic dia)
+nur 10;
+k0     1e-6;
+k0_Gap 1e-6;
+
+turbulenceTypeCavity  RAS;
+turbulenceTypeGap     RAS;
+
+turbulenceModelCavity kOmegaSST;
+turbulenceModelGap    kOmegaSST;
+kWallBC               kLowReWallFunction;
+omegaWallBC           omegaWallFunction;
+epsilonWallBC         epsilonWallFunction;
+nutWallBC             nutLowReWallFunction;
+alphatWallBC          compressible::alphatWallFunction;
